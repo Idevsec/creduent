@@ -39,16 +39,16 @@ When you authorize a vendor's AI agent to access your APIs, their traffic is leg
 
 ---
 
-## 2. The `agent.json` Document
+## 2. The `creduent.json` Document
 
 Every participating AI system exposes a machine-readable metadata file at a well-known location:
-`https://<domain>/.well-known/agent.json`
+`https://<domain>/.well-known/creduent.json` (or `https://<domain>/.well-known/creduent/<path>.json`; `/.well-known/agent.json` is retained as a backward-compatible fallback).
 
 This file establishes a public cryptographic identity tied directly to a web endpoint and ownership structure.
 
 ### 2.1 Core Fields (v1.0)
 
-A v1.0 `agent.json` document consists of the following 8 fields:
+A v1.0 `creduent.json` document consists of the following 8 fields:
 
 1. **`version`** (String, Required)  
    The version of the specification the document conforms to. For this spec, the value MUST be `"1.0"`.
@@ -59,11 +59,11 @@ A v1.0 `agent.json` document consists of the following 8 fields:
    *Note:* Excluded `expires_at` to avoid false rejections due to clock skew across distributed systems. Lifecycle enforcement belongs to higher-level trust verification layers, not the base identity document.
 
 3. **`agent_id`** (String, Required)  
-   The globally unique URI identifier for the agent, following the scheme:  
-   `agent://<namespace>/<agent-name>`  
-   *Example:* `"agent://idevsec/steward"`  
-   *Note on Constraints:* To comply with schema validation, both `<namespace>` and `<agent-name>` MUST consist solely of alphanumeric characters, hyphens (`-`), and underscores (`_`). Sub-namespaces (additional subpaths with `/`), dots (`.`), and other symbols are not supported.
-   *Note:* Namespace squatting and ownership validation are resolved at the registry resolution layer.
+   The globally unique URI identifier for the agent, following the IANA-registered `creduent` URI scheme (CRI 1045):  
+   `creduent://<domain>/<agent-name>`  
+   *Example:* `"creduent://idevsec.com/steward"`  
+   *Note on Backward Compatibility:* Legacy `agent://<namespace>/<agent-name>` URIs remain supported by resolvers for v1.0/v2.0 compatibility.
+   *Note:* Namespace squatting and ownership validation are resolved at the DNSSEC and registry resolution layers.
 
 4. **`owner`** (String, Required)  
    The human-readable name of the entity (individual or organization) that owns and operates the agent.  
@@ -94,7 +94,7 @@ Creduent v2.0 introduces a decoupled structure separating cryptographic identity
    
 2. **`identity`** (Object, Required)  
    A sub-object containing core cryptographic identity identifiers:
-   - **`agent_id`** (String, Required): Globally unique agent URI (`agent://namespace/name`).
+   - **`agent_id`** (String, Required): Globally unique agent URI (`creduent://domain/name`, or legacy `agent://namespace/name`).
    - **`owner`** (String, Required): Identifier of the agent operator.
    - **`keys`** (Array, Required): List of active/revoked public keys. Each entry has:
      - `id` (String): Key identifier.
@@ -186,7 +186,7 @@ A Creduent attestation is a JSON document consisting of the following fields:
 1. **`agent_id`** (String, Required)
    The agent's globally unique URI identifier.
 2. **`issuer`** (String, Required)
-   The identity URI of the attestation registry. Value MUST be `"agent://creduent/registry"`.
+   The identity URI of the attestation registry. Value MUST be `"creduent://creduent.idevsec.com/registry"`.
 3. **`level`** (String, Required)
    The verification level. Possible values: `"unverified"`, `"verified"`, `"trusted"`, `"revoked"`.
 4. **`issued_at`** (String, Required)
@@ -218,7 +218,7 @@ Administrators can revoke an agent's registration by submitting a request to the
 To bind a web domain to a Creduent identity, the domain owner MUST configure a DNS TXT record under the `_creduent` subdomain.
 - **Record Name:** `_creduent.{domain}`
 - **Record Value:** `{agent_id}`
-- **Example:** `_creduent.example.com TXT "agent://example/mybot"`
+- **Example:** `_creduent.example.com TXT "creduent://example.com/mybot"`
 
 ### 6.6 Renewal
 Agents may renew their attestation before expiry via `POST /renew`.
@@ -226,7 +226,7 @@ Agents may renew their attestation before expiry via `POST /renew`.
 **Request body:**
 ```json
 {
-  "agent_id": "agent://example/mybot",
+  "agent_id": "creduent://example.com/mybot",
   "new_expires_at": "2028-05-30T00:00:00Z",
   "signature": "<base64_signature>"
 }
@@ -241,7 +241,7 @@ Owners may register a webhook URL via `POST /webhook/register`. The auto-renewal
 ```json
 {
   "event": "agent.expiry_warning",
-  "agent_id": "agent://example/mybot",
+  "agent_id": "creduent://example.com/mybot",
   "domain": "example.com",
   "expires_at": "2027-05-30T00:00:00Z",
   "days_remaining": 28,
@@ -291,7 +291,7 @@ If the Creduent registry is offline or unreachable, the verify_agent tool MUST N
 ### 7.4 Example Response
 ```json
 {
-  "agent_id": "agent://example/mybot",
+  "agent_id": "creduent://example.com/mybot",
   "self_verified": true,
   "creduent_attested": true,
   "attestation_level": "verified",
@@ -353,7 +353,7 @@ To protect the broader ecosystem, servers can report malicious agent behavior ba
 `POST /report-abuse`
 ```json
 {
-  "agent_id": "agent://example/mybot",
+  "agent_id": "creduent://example.com/mybot",
   "reporter_domain": "target-api.com",
   "reason": "Vulnerability scanning detected: 50 requests targeting non-existent endpoints within 10 seconds.",
   "evidence": {

@@ -1,9 +1,9 @@
-# CREDUENT-001: agent.json Specification
+# CREDUENT-001: creduent.json Specification
 
 **Status:** Active  
-**Version:** 0.3  
+**Version:** 0.4  
 **Author:** IDevSec  
-**Date:** 2026-05-30  
+**Date:** 2026-11-28  
 **Canonical Source:** [SPEC.md](../SPEC.md)  
 **Related:** [CREDUENT-002](CREDUENT-002-attestation.md), [CREDUENT-004](CREDUENT-004-uri-resolution.md)
 
@@ -27,18 +27,20 @@ This file exists as a standards-track entry point to maintain consistency with t
 
 ## Summary
 
-CREDUENT-001 defines the `agent.json` identity document format for autonomous AI agents. Every participating agent publishes a machine-readable identity file at:
+CREDUENT-001 defines the `creduent.json` identity document format for autonomous AI agents. Every participating agent publishes a machine-readable identity file at:
 
 ```
-https://<domain>/.well-known/agent.json
+https://<domain>/.well-known/creduent.json
 ```
+
+*(Backward compatibility: resolvers MAY fall back to `https://<domain>/.well-known/agent.json` for legacy v1.0/v2.0 deployments.)*
 
 ### Required Fields (v1.0)
 
 | Field | Type | Description |
 |:---|:---|:---|
 | `version` | String | Protocol version. MUST be `"1.0"`. |
-| `agent_id` | String | Global URI: `agent://<namespace>/<agent-name>`. |
+| `agent_id` | String | Global URI: `creduent://<domain>/<agent-name>` (or legacy `agent://`). |
 | `owner` | String | Human-readable owner name. |
 | `public_key` | String | Ed25519 public key: `ed25519:<base64>`. |
 | `endpoint` | String | HTTPS URL of the agent's API endpoint. |
@@ -51,7 +53,7 @@ Creduent v2.0 separates identity attributes from transient policies:
 
 - **`version`**: MUST be `"2.0"`.
 - **`identity`**: Sub-object containing core cryptographic identifiers:
-  - `agent_id`: Globally unique agent URI (`agent://namespace/name`).
+  - `agent_id`: Globally unique agent URI (`creduent://domain/name`, or legacy `agent://namespace/name`).
   - `owner`: Identifier of the agent operator.
   - `keys`: List of active/revoked public keys.
   - `endpoint`: HTTPS endpoint base URL.
@@ -78,7 +80,7 @@ Creduent v2.0 separates identity attributes from transient policies:
 
 ### Verification Algorithm Summary
 
-1. Fetch `agent.json` from `/.well-known/agent.json`.
+1. Fetch `creduent.json` from `/.well-known/creduent.json` (with fallback to `/.well-known/agent.json`).
 2. Validate against the JSON schema in `schemas/agent.schema.json`.
 3. Extract and remove the `signature` field.
 4. JCS-canonicalize the remaining document.

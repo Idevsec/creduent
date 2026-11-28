@@ -5,7 +5,7 @@
 [![IETF Draft](https://img.shields.io/badge/IETF-draft--02-blue)](https://datatracker.ietf.org/doc/draft-kanojia-creduent-agent-uri/)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue)](https://idevsec.com/creduent/licensing)
 [![Registry](https://img.shields.io/badge/registry-live-brightgreen)](https://creduent.idevsec.com)
-[![DOI](https://zenodo.org/badge/github/1253899950.svg)](https://doi.org/10.5281/zenodo.24595529)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24595529.svg)](https://doi.org/10.5281/zenodo.24595529)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17202/badge)](https://www.bestpractices.dev/projects/17202)
 [![Python SDK](https://img.shields.io/pypi/v/creduent.svg?label=pip%20install%20creduent&color=blue)](https://pypi.org/project/creduent/)
 [![JS SDK](https://img.shields.io/npm/v/@idevsec/creduent.svg?label=npm%20install%20%40idevsec%2Fcreduent&color=blue)](https://www.npmjs.com/package/@idevsec/creduent)

@@ -26,8 +26,8 @@
       "properties": {
         "agent_id": {
           "type": "string",
-          "pattern": "^agent:\\/\\/[a-zA-Z0-9_-]+\\/[a-zA-Z0-9_-]+$",
-          "description": "Global agent URI following agent://<namespace>/<agent_name>"
+          "pattern": "^(creduent|agent):\\/\\/[a-zA-Z0-9.-]+(:[0-9]+)?(\\/[a-zA-Z0-9._~:\\/?#\\[\\]@!$&'()*+,;=-]*)?$",
+          "description": "Global agent URI following creduent://<domain>/<agent_name> (legacy agent:// supported for backward compatibility)"
         },
         "owner": {
           "type": "string",

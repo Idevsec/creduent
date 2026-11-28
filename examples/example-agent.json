@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "agent_id": "agent://example/agent",
+  "agent_id": "creduent://example.com/agent",
   "owner": "Example Corp",
   "public_key": "ed25519:MI0YrgwrpBd21mfwWi5Kyme8J32JBpRStfLeTjrYZVU=",
   "endpoint": "https://example.com/agent",

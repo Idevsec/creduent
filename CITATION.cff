@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use the Creduent Protocol or its specifications, please cite it using these metadata."
+title: "Creduent Protocol: Open Cryptographic Identity, Capability Delegation, and DNS-Bound Verification for Autonomous AI Agents"
+type: software
+authors:
+  - family-names: Kanojia
+    given-names: Kashish
+    orcid: "https://orcid.org/0009-0002-3978-9363"
+    affiliation: "IDevSec"
+repository-code: "https://github.com/Idevsec/creduent"
+url: "https://www.idevsec.com"
+license: Apache-2.0
+version: "2.4.0"
+doi: "10.5281/zenodo.24595529"
+date-released: "2026-11-28"
+keywords:
+  - creduent
+  - autonomous-ai-agents
+  - agent-identity
+  - cryptographic-identity
+  - ed25519
+  - ietf
+  - w3c-did
+

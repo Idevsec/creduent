@@ -1,7 +1,7 @@
 {
   "version": "2.0",
   "identity": {
-    "agent_id": "agent://example/agent",
+    "agent_id": "creduent://example.com/agent",
     "owner": "Example Corp",
     "keys": [
       {

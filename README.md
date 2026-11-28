@@ -1,17 +1,23 @@
 # Creduent: Open Standard for AI Agent Identity & Trust
 
-[![Protocol Version](https://img.shields.io/badge/protocol-v2.2.0-cyan)](https://idevsec.com/creduent)
+[![Protocol Version](https://img.shields.io/badge/protocol-v2.4.0-cyan)](https://idevsec.com/creduent)
+[![IANA URI Scheme](https://img.shields.io/badge/IANA-creduent%3A%2F%2F%20(CRI%201045)-purple)](https://www.iana.org/assignments/uri-schemes/prov/creduent)
+[![IETF Draft](https://img.shields.io/badge/IETF-draft--02-blue)](https://datatracker.ietf.org/doc/draft-kanojia-creduent-agent-uri/)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue)](https://idevsec.com/creduent/licensing)
 [![Registry](https://img.shields.io/badge/registry-live-brightgreen)](https://creduent.idevsec.com)
+[![DOI](https://zenodo.org/badge/github/1253899950.svg)](https://doi.org/10.5281/zenodo.24595529)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17202/badge)](https://www.bestpractices.dev/projects/17202)
 [![Python SDK](https://img.shields.io/pypi/v/creduent.svg?label=pip%20install%20creduent&color=blue)](https://pypi.org/project/creduent/)
 [![JS SDK](https://img.shields.io/npm/v/@idevsec/creduent.svg?label=npm%20install%20%40idevsec%2Fcreduent&color=blue)](https://www.npmjs.com/package/@idevsec/creduent)
 
 **Creduent** is the open standard for cryptographic identity and trust verification of autonomous AI agents.
-It defines how agents publish signed identity documents (`agent.json`), bind them to internet domains via DNS TXT records, and register with a public attestation registry.
+It defines how agents publish signed identity documents (`creduent.json`, with legacy `agent.json` fallback), bind them to internet domains via DNS TXT records, and register with a public attestation registry.
 
 Originated and stewarded by [IDevSec](https://idevsec.com). Open source under Apache 2.0.
 
 - **Protocol overview**: [idevsec.com/creduent](https://idevsec.com/creduent)
+- **IANA URI Scheme**: [creduent:// (CRI 1045)](https://www.iana.org/assignments/uri-schemes/prov/creduent)
+- **IETF Internet-Draft**: [draft-kanojia-creduent-agent-uri-02](https://datatracker.ietf.org/doc/draft-kanojia-creduent-agent-uri/)
 - **Technical docs**: [idevsec.com/creduent/docs](https://idevsec.com/creduent/docs)
 - **Reference registry**: [creduent.idevsec.com](https://creduent.idevsec.com)
 - **Licensing**: [idevsec.com/creduent/licensing](https://idevsec.com/creduent/licensing)
@@ -27,10 +33,10 @@ Autonomous agents lack a native, decentralized mechanism to verify their identit
 ```
 +-------------------+             +----------------------+             +-------------------+
 |   Agent Provider  |             |   Creduent Registry  |             |    Client App     |
-|    (agent.json)   |             |                      |             |    (MCP Host)     |
+|  (creduent.json)  |             |                      |             |    (MCP Host)     |
 +-------------------+             +----------------------+             +-------------------+
           |                                  |                                   |
-          |----- 1. Host agent.json -------->|                                   |
+          |----- 1. Host creduent.json ----->|                                   |
           |                                  |-- 2. Verify identity & DNS ------>|
           |                                  |      and sign attestation         |
           |                                  |                                   |
@@ -40,15 +46,15 @@ Autonomous agents lack a native, decentralized mechanism to verify their identit
 ```
 
 
-## The agent.json Document
+## The creduent.json Document
 
-Every agent publishes its cryptographic identity at `https://<domain>/.well-known/agent.json`. The document contains 8 fields:
+Every agent publishes its cryptographic identity at `https://<domain>/.well-known/creduent.json` (or `https://<domain>/.well-known/creduent/<path>.json`; `/.well-known/agent.json` is supported as a backward-compatible fallback). The document contains 8 fields:
 
 ```json
 {
   "version": "1.0",
   "issued_at": "2026-05-27T02:41:21Z",
-  "agent_id": "agent://example/agent",
+  "agent_id": "creduent://example.com/agent",
   "owner": "Example Corp",
   "public_key": "ed25519:hArTvbITJ2jirL170IOSjcVvEvstC4s+RjYLu4chCwg=",
   "endpoint": "https://api.example.com/assistant",
@@ -59,20 +65,20 @@ Every agent publishes its cryptographic identity at `https://<domain>/.well-know
 
 ## Quickstart
 
-### 1. Generate Keys & Sign agent.json
+### 1. Generate Keys & Sign creduent.json
 Use the signing CLI to generate keypairs and sign your draft identity payload using RFC 8785 JSON Canonicalization Scheme (JCS) and Ed25519:
 ```bash
 python cli/creduent-sign.py generate-keys
-python cli/creduent-sign.py sign --key private_key.pem --input examples/draft_agent.json --output agent.json
+python cli/creduent-sign.py sign --key private_key.pem --input examples/draft_agent.json --output creduent.json
 ```
 
 ### 2. Expose Metadata and Configure DNS
-Host `agent.json` on your web server at `https://<domain>/.well-known/agent.json`. Then, bind your domain to the agent ID:
+Host `creduent.json` on your web server at `https://<domain>/.well-known/creduent.json`. Then, bind your domain to the agent ID:
 
 * **Automated (1-Click via [CREDUENT-009](standards/CREDUENT-009-domain-connect.md))**: Use `creduent register` or the web dashboard to auto-provision DNS records instantly via **Domain Connect** (Cloudflare, GoDaddy, etc.).
 * **Manual**: Publish a DNS TXT record under your domain:
 ```
-_creduent.example.com TXT "agent://example/agent"
+_creduent.example.com TXT "creduent://example.com/agent"
 ```
 
 ### 3. Register with Creduent Registry
@@ -80,7 +86,7 @@ Submit your agent's registration to the registry:
 ```bash
 curl -X POST https://creduent.idevsec.com/register \
   -H "Content-Type: application/json" \
-  -d '{"agent_id": "agent://example/agent", "domain": "example.com", "agent_json_url": "https://example.com/.well-known/agent.json"}'
+  -d '{"agent_id": "creduent://example.com/agent", "domain": "example.com", "agent_json_url": "https://example.com/.well-known/creduent.json"}'
 ```
 
 ## SDKs & Tooling
@@ -149,17 +155,17 @@ Creduent provides native verification tools and classes for the leading AI agent
 - `POST /verify-challenge` - Verifies a signed challenge response and issues a short-lived proof token.
 - `GET /public-key` - Retrieves the registry public key used to verify proof tokens.
 - `GET /dashboard` - Developer dashboard UI at `creduent.idevsec.com/dashboard`.
-- `GET /resolver` - Agent:// URI resolver UI at `creduent.idevsec.com/resolver`.
+- `GET /resolver` - `creduent://` URI resolver UI at `creduent.idevsec.com/resolver`.
 
 ## Protocol Standards & Specification
 
 The Creduent Protocol is structured as a series of formal standards-track documents maintained by IDevSec:
 
 * **[Standards Index](standards/README.md)** - Main index of all protocol standards
-* **[CREDUENT-001: agent.json](standards/CREDUENT-001-agent-json.md)** (based on canonical **[SPEC.md](SPEC.md)**) - Base identity specification
+* **[CREDUENT-001: creduent.json](standards/CREDUENT-001-agent-json.md)** (based on canonical **[SPEC.md](SPEC.md)**) - Base identity specification
 * **[CREDUENT-002: Attestation](standards/CREDUENT-002-attestation.md)** - Signed attestation schemas and verification pipelines
 * **[CREDUENT-003: Registry API](standards/CREDUENT-003-registry-api.md)** - Registry HTTP API endpoints and security controls
-* **[CREDUENT-004: Agent URI Resolution](standards/CREDUENT-004-uri-resolution.md)** - DNS-bound `agent://` URI scheme resolution
+* **[CREDUENT-004: Creduent URI Resolution](standards/CREDUENT-004-uri-resolution.md)** - DNS-bound `creduent://` URI scheme resolution
 * **[CREDUENT-005: Federation](standards/CREDUENT-005-federation.md)** - Federated Root-and-Node trust model
 * **[CREDUENT-006: Dynamic Attestation](standards/CREDUENT-006-dynamic-attestation.md)** - Dynamic prompt and hardware attestation (Draft)
 * **[CREDUENT-007: Delegation Token](standards/CREDUENT-007-delegation.md)** - Creduent Delegation Token (CDT) Specification (Draft)

@@ -1,3 +1,4 @@
 {
+  "creduent://example.com/agent": "examples/example-agent.json",
   "agent://example/agent": "examples/example-agent.json"
 }

@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.4.0] - 2026-11-28
+
+### Changed
+- **IANA `creduent://` URI Migration**: Registered `creduent://` as an IANA provisional URI scheme (CRI Scheme Number 1045) and published `draft-kanojia-creduent-agent-uri-02` on IETF Datatracker. Updated `SPEC.md`, `standards/CREDUENT-001-agent-json.md`, `standards/CREDUENT-004-did-interop.md`, `schemas/agent.schema.json`, `schemas/agent.v2.schema.json`, `examples/`, `mcp/creduent_mcp_server.py`, and `README.md` to use `creduent://` and `/.well-known/creduent.json` while preserving backward compatibility for legacy `agent://` and `/.well-known/agent.json`.
+- **Citation & Metadata**: Added `CITATION.cff` and `.zenodo.json` (`ORCID: 0009-0002-3978-9363`) and achieved 100% Passing OpenSSF Best Practices badge (`#17202`).
+
 ## [2.3.0] - 2026-11-15
 
 ### Added

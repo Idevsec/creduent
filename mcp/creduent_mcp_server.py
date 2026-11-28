@@ -61,11 +61,11 @@ def verify_registry_signature(attestation_obj: dict) -> bool:
 @mcp.tool()
 def verify_agent(target: str) -> dict:
     """
-    Verify the identity of a Creduent agent using their domain or agent:// URI,
+    Verify the identity of a Creduent agent using their domain or creduent:// (or legacy agent://) URI,
     and query the Creduent Registry for attestation status.
 
     Args:
-        target: The agent's agent:// URI (e.g. agent://idevsec/steward) or domain (e.g. creduent.idevsec.com).
+        target: The agent's creduent:// URI (e.g. creduent://idevsec/steward) or domain (e.g. creduent.idevsec.com).
 
     Returns:
         A dictionary with the verification details and attestation level.

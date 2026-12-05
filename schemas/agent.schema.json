@@ -15,7 +15,9 @@
   "properties": {
     "version": {
       "type": "string",
-      "enum": ["1.0"],
+      "enum": [
+        "1.0"
+      ],
       "description": "Protocol specification version"
     },
     "issued_at": {
@@ -23,11 +25,22 @@
       "format": "date-time",
       "description": "RFC 3339 formatted UTC timestamp of document issuance"
     },
-        "agent_id": {
-          "type": "string",
-          "pattern": "^(creduent|agent):\\/\\/[a-zA-Z0-9.-]+(:[0-9]+)?(\\/[a-zA-Z0-9._~:\\/?#\\[\\]@!$&'()*+,;=-]*)?$",
-          "description": "Global agent URI following creduent://<domain>/<agent_name> (legacy agent:// supported for backward compatibility)"
-        },
+    "protocol": {
+      "type": "string",
+      "enum": [
+        "mcp",
+        "a2a",
+        "openapi",
+        "grpc",
+        "ws"
+      ],
+      "description": "Optional transport protocol hint for the agent endpoint"
+    },
+    "agent_id": {
+      "type": "string",
+      "pattern": "^(creduent|agent):\\/\\/[a-zA-Z0-9.-]+(:[0-9]+)?(\\/[a-zA-Z0-9._~:\\/?#\\[\\]@!$&'()*+,;=-]*)?$",
+      "description": "Global agent URI following creduent://<domain>/<agent_name> (legacy agent:// supported for backward compatibility)"
+    },
     "owner": {
       "type": "string",
       "minLength": 1,

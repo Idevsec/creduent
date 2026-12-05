@@ -15,6 +15,11 @@
       "enum": ["2.0"],
       "description": "Protocol specification version"
     },
+    "protocol": {
+      "type": "string",
+      "enum": ["mcp", "a2a", "openapi", "grpc", "ws"],
+      "description": "Optional transport protocol hint for the agent endpoint"
+    },
     "identity": {
       "type": "object",
       "required": [
